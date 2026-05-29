@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Derivadas Algebraicas</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"><\/script>
+<script src="/capacitor.js"><\/script>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #1e2d4a;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Grid BG */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  header {
+    padding: 24px 20px 16px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #0d1525 0%, transparent 100%);
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
+  header h1 {
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #93c5fd, #3b82f6, #818cf8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 20px 16px 80px; }
+
+  /* Input section */
+  .input-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .input-card label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--accent2); text-transform: uppercase;
+    letter-spacing: 0.08em; margin-bottom: 10px;
+  }
+  .input-row { display: flex; gap: 10px; }
+  .func-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .func-input:focus { border-color: var(--accent); }
+  .func-input::placeholder { color: var(--muted); font-size: 14px; }
+
+  .btn-calc {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    border: none; border-radius: 10px;
+    padding: 14px 22px;
+    font-family: var(--sans); font-size: 14px; font-weight: 600;
+    color: white; cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .btn-calc:active { transform: scale(.97); }
+  .btn-calc:hover { box-shadow: 0 0 20px rgba(59,130,246,.4); }
+
+  /* Examples */
+  .examples { margin-top: 14px; }
+  .examples span { font-size: 11px; color: var(--muted); display: block; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 12px;
+    font-family: var(--mono); font-size: 12px; color: var(--accent2);
+    cursor: pointer; transition: background .15s, border-color .15s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .chip:active { background: var(--border); border-color: var(--accent); }
+
+  /* Rules reference */
+  .rules-toggle {
+    display: flex; align-items: center; gap: 8px;
+    background: none; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px;
+    color: var(--muted); font-family: var(--sans); font-size: 13px;
+    cursor: pointer; width: 100%; margin-bottom: 16px;
+    transition: border-color .2s, color .2s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .rules-toggle:active { border-color: var(--accent); color: var(--text); }
+  .rules-toggle .arrow { margin-left: auto; transition: transform .25s; }
+  .rules-toggle.open .arrow { transform: rotate(180deg); }
+
+  .rules-grid {
+    display: none; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 20px;
+  }
+  .rules-grid.show { display: grid; }
+  .rule-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px;
+  }
+  .rule-card .rule-name {
+    font-size: 11px; font-weight: 600; color: var(--accent2);
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px;
+  }
+  .rule-card .rule-formula {
+    font-family: var(--mono); font-size: 13px; color: var(--green);
+  }
+  .rule-card .rule-ex {
+    font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px;
+  }
+
+  /* Result */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    animation: fadeUp .3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(12px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .result-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    background: linear-gradient(90deg, rgba(59,130,246,.1), transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .result-header .badge {
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; background: rgba(16,185,129,.15); color: var(--green);
+    border: 1px solid rgba(16,185,129,.3);
+  }
+  .result-header .copy-btn {
+    background: none; border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 12px;
+    font-size: 12px; color: var(--muted); cursor: pointer;
+    transition: color .15s, border-color .15s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .result-header .copy-btn:active { color: var(--text); border-color: var(--accent); }
+
+  .result-main { padding: 20px; }
+  .result-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .result-func {
+    font-family: var(--mono); font-size: 15px; color: var(--muted);
+    background: var(--bg); border-radius: 8px;
+    padding: 10px 14px; margin-bottom: 14px;
+    word-break: break-all;
+  }
+  .result-deriv {
+    font-family: var(--mono); font-size: 20px; color: var(--green);
+    background: rgba(16,185,129,.06); border: 1px solid rgba(16,185,129,.2);
+    border-radius: 10px; padding: 16px 18px;
+    word-break: break-all; line-height: 1.5;
+  }
+
+  /* Steps */
+  .steps-section { padding: 0 20px 20px; }
+  .steps-title {
+    font-size: 12px; font-weight: 600; color: var(--accent2);
+    text-transform: uppercase; letter-spacing: .08em;
+    margin-bottom: 12px;
+  }
+  .step {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    min-width: 26px; height: 26px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--accent2); flex-shrink: 0;
+  }
+  .step-content { flex: 1; }
+  .step-rule { font-size: 12px; color: var(--amber); font-weight: 600; margin-bottom: 4px; }
+  .step-expr { font-family: var(--mono); font-size: 13px; color: var(--text); line-height: 1.5; word-break: break-all; }
+  .step-note { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* Graph */
+  .graph-section { padding: 0 20px 20px; }
+  .graph-title { font-size: 12px; font-weight: 600; color: var(--accent2);
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  canvas#graph { width: 100%; height: 200px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border); display: block; }
+
+  /* Error */
+  .error-card {
+    background: rgba(239,68,68,.07); border: 1px solid rgba(239,68,68,.3);
+    border-radius: 12px; padding: 16px 20px;
+    font-size: 13px; color: #fca5a5;
+    animation: fadeUp .3s ease;
+  }
+
+  /* Tabs */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 20px; }
+  .tab {
+    padding: 10px 16px; font-size: 13px; color: var(--muted);
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s; margin-bottom: -1px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .tab:active { color: var(--accent2); }
+  .tab.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  @media (max-width: 480px) {
+    .rules-grid { grid-template-columns: 1fr; }
+    .input-row { flex-direction: column; }
+    .btn-calc { width: 100%; }
+    .result-deriv { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>∂ Derivadas Algebraicas</h1>
+  <p>Calcula y aprende derivadas paso a paso</p>
+</header>
+
+<div class="container">
+
+  <div class="input-card">
+    <label>Ingresa tu función f(x)</label>
+    <div class="input-row">
+      <input class="func-input" id="funcInput" type="text"
+        placeholder="Ej: x^3 + 2*x^2 - 5*x + 1" autocomplete="off" spellcheck="false">
+      <button class="btn-calc" onclick="calcular()">Derivar →</button>
+    </div>
+    <div class="examples">
+      <span>Ejemplos rápidos:</span>
+      <div class="chips" id="chips"><\/div>
+    </div>
+  </div>
+
+  <button class="rules-toggle" id="rulesBtn" onclick="toggleRules()">
+    📐 Reglas de derivación
+    <span class="arrow">▼<\/span>
+  </button>
+  <div class="rules-grid" id="rulesGrid">
+    <div class="rule-card">
+      <div class="rule-name">Regla de la potencia</div>
+      <div class="rule-formula">d/dx[xⁿ] = n·xⁿ⁻¹</div>
+      <div class="rule-ex">Ej: d/dx[x³] = 3x²</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-name">Constante</div>
+      <div class="rule-formula">d/dx[c] = 0</div>
+      <div class="rule-ex">Ej: d/dx[7] = 0</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-name">Suma / Resta</div>
+      <div class="rule-formula">d/dx[f±g] = f'±g'</div>
+      <div class="rule-ex">Ej: d/dx[x²+x] = 2x+1</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-name">Múltiplo constante</div>
+      <div class="rule-formula">d/dx[c·f] = c·f'</div>
+      <div class="rule-ex">Ej: d/dx[5x²] = 10x</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-name">Producto</div>
+      <div class="rule-formula">d/dx[f·g] = f'g + fg'</div>
+      <div class="rule-ex">Ej: d/dx[x·sin(x)]</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-name">Cociente</div>
+      <div class="rule-formula">d/dx[f/g] = (f'g−fg')/g²</div>
+      <div class="rule-ex">Ej: d/dx[x/sin(x)]</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-name">Cadena</div>
+      <div class="rule-formula">d/dx[f(g)] = f'(g)·g'</div>
+      <div class="rule-ex">Ej: d/dx[(x²+1)³]</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-name">Exponencial / Log</div>
+      <div class="rule-formula">d/dx[eˣ]=eˣ  d/dx[ln x]=1/x</div>
+      <div class="rule-ex">Ej: d/dx[e^x] = e^x</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-name">Trigonométricas</div>
+      <div class="rule-formula">d/dx[sin]=cos  d/dx[cos]=−sin</div>
+      <div class="rule-ex">d/dx[tan x] = sec²x</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-name">Raíz cuadrada</div>
+      <div class="rule-formula">d/dx[√x] = 1/(2√x)</div>
+      <div class="rule-ex">Ej: d/dx[sqrt(x)]</div>
+    </div>
+  </div>
+
+  <div id="output"><\/div>
+
+</div>
+
+<script>
+const ejemplos = [
+  "x^3 - 4*x + 7",
+  "3*x^4 + 2*x^2",
+  "sin(x) + cos(x)",
+  "x^2 * sin(x)",
+  "e^x + ln(x)",
+  "sqrt(x) + 1/x",
+  "(x^2 + 1)^3",
+  "x / (x + 1)",
+  "tan(x) - x^2",
+  "5*x^5 - 3*x^3 + x",
+];
+
+// Render chips
+const chips = document.getElementById('chips');
+ejemplos.forEach(e => {
+  const d = document.createElement('div');
+  d.className = 'chip';
+  d.textContent = e;
+  d.onclick = () => { document.getElementById('funcInput').value = e; calcular(); };
+  chips.appendChild(d);
+});
+
+document.getElementById('funcInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') calcular();
+});
+
+function toggleRules() {
+  const btn = document.getElementById('rulesBtn');
+  const grid = document.getElementById('rulesGrid');
+  btn.classList.toggle('open');
+  grid.classList.toggle('show');
+}
+
+function detectaReglas(expr) {
+  const pasos = [];
+  const e = expr.toLowerCase();
+
+  if (/[+\-]/.test(e.replace(/e\^/g,'').replace(/e\+/g,'').replace(/\d\-/g,''))) {
+    pasos.push({ regla: "Linealidad (Suma/Resta)", expr: "Se deriva cada término por separado", nota: "d/dx[f±g] = f'±g'" });
+  }
+  if (/x\^[\d.]+/.test(e)) {
+    pasos.push({ regla: "Regla de la Potencia", expr: "d/dx[xⁿ] = n·xⁿ⁻¹", nota: "Multiplicamos el exponente y lo reducimos en 1" });
+  }
+  if (/\*/.test(e) && !/^\d+\*x/.test(e)) {
+    pasos.push({ regla: "Regla del Producto", expr: "d/dx[f·g] = f'g + fg'", nota: "Se aplica cuando dos funciones se multiplican" });
+  }
+  if (/\//.test(e)) {
+    pasos.push({ regla: "Regla del Cociente", expr: "d/dx[f/g] = (f'g − fg') / g²", nota: "Denominador al cuadrado" });
+  }
+  if (/\(.*x.*\)\^/.test(e) || /sin\(|cos\(|tan\(|sqrt\(/.test(e)) {
+    pasos.push({ regla: "Regla de la Cadena", expr: "d/dx[f(g(x))] = f'(g(x)) · g'(x)", nota: "Se deriva la función externa y se multiplica por la derivada interna" });
+  }
+  if (/sin\(/.test(e)) pasos.push({ regla: "Derivada del Seno", expr: "d/dx[sin(x)] = cos(x)", nota: "" });
+  if (/cos\(/.test(e)) pasos.push({ regla: "Derivada del Coseno", expr: "d/dx[cos(x)] = −sin(x)", nota: "" });
+  if (/tan\(/.test(e)) pasos.push({ regla: "Derivada de la Tangente", expr: "d/dx[tan(x)] = sec²(x)", nota: "" });
+  if (/e\^/.test(e)) pasos.push({ regla: "Derivada de eˣ", expr: "d/dx[eˣ] = eˣ", nota: "La exponencial es su propia derivada" });
+  if (/ln\(/.test(e)) pasos.push({ regla: "Derivada del Logaritmo Natural", expr: "d/dx[ln(x)] = 1/x", nota: "" });
+  if (/sqrt\(/.test(e)) pasos.push({ regla: "Derivada de la Raíz Cuadrada", expr: "d/dx[√x] = 1 / (2√x)", nota: "Equivalente a x^(1/2)" });
+
+  if (/^\d+$/.test(e.trim())) {
+    pasos.push({ regla: "Derivada de una Constante", expr: "d/dx[c] = 0", nota: "Las constantes desaparecen al derivar" });
+  }
+
+  if (pasos.length === 0) {
+    pasos.push({ regla: "Reglas básicas aplicadas", expr: "Derivación término a término", nota: "Se simplifica el resultado" });
+  }
+
+  return pasos;
+}
+
+function graficas(expr, deriv) {
+  const canvas = document.getElementById('graph');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth * window.devicePixelRatio;
+  const H = canvas.offsetHeight * window.devicePixelRatio;
+  canvas.width = W; canvas.height = H;
+
+  const bg = '#0a0e1a', gridC = '#1e2d4a', fC = '#3b82f6', dC = '#10b981';
+  ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+
+  const xMin = -5, xMax = 5, margin = 30;
+  const plotW = W - 2*margin, plotH = H - 2*margin;
+
+  function xToPixel(x) { return margin + (x - xMin)/(xMax - xMin) * plotW; }
+  function yToPixel(y) { const yMin = -8, yMax = 8; return margin + (1-(y - yMin)/(yMax - yMin)) * plotH; }
+
+  // Grid
+  ctx.strokeStyle = gridC; ctx.lineWidth = 1;
+  for (let x = Math.ceil(xMin); x <= xMax; x++) {
+    const px = xToPixel(x);
+    ctx.beginPath(); ctx.moveTo(px, margin); ctx.lineTo(px, H-margin); ctx.stroke();
+  }
+  for (let y = -7; y <= 8; y += 2) {
+    const py = yToPixel(y);
+    ctx.beginPath(); ctx.moveTo(margin, py); ctx.lineTo(W-margin, py); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+  const yAxis = xToPixel(0), xAxis = yToPixel(0);
+  ctx.beginPath(); ctx.moveTo(yAxis, margin); ctx.lineTo(yAxis, H-margin); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(margin, xAxis); ctx.lineTo(W-margin, xAxis); ctx.stroke();
+
+  function plotFn(expression, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let first = true;
+    for (let i = 0; i <= plotW; i++) {
+      const x = xMin + i/plotW * (xMax - xMin);
+      try {
+        const y = math.evaluate(expression, { x });
+        if (!isFinite(y) || Math.abs(y) > 50) { first = true; continue; }
+        const px = margin + i, py = yToPixel(y);
+        if (first) { ctx.moveTo(px, py); first = false; }
+        else ctx.lineTo(px, py);
+      } catch(e) { first = true; }
+    }
+    ctx.stroke();
+  }
+
+  plotFn(expr, fC);
+  plotFn(deriv, dC);
+
+  // Legend
+  ctx.font = `${12 * window.devicePixelRatio}px JetBrains Mono, monospace`;
+  const ld = 14 * window.devicePixelRatio;
+  ctx.fillStyle = fC; ctx.fillRect(margin+8, margin+8, ld, ld/2);
+  ctx.fillStyle = '#94a3b8'; ctx.fillText('f(x)', margin+ld+12, margin+17*window.devicePixelRatio);
+  ctx.fillStyle = dC; ctx.fillRect(margin+8, margin+8+ld, ld, ld/2);
+  ctx.fillStyle = '#94a3b8'; ctx.fillText("f'(x)", margin+ld+12, margin+(17+ld)*window.devicePixelRatio/window.devicePixelRatio + ld);
+}
+
+function calcular() {
+  const raw = document.getElementById('funcInput').value.trim();
+  const out = document.getElementById('output');
+  if (!raw) { out.innerHTML = ''; return; }
+
+  try {
+    const expr = raw;
+    const deriv = math.derivative(expr, 'x');
+    const derivStr = deriv.toString();
+    const derivSimp = math.simplify(deriv).toString();
+
+    const pasos = detectaReglas(expr);
+
+    out.innerHTML = `
+      <div class="result-card">
+        <div class="result-header">
+          <span class="badge">✓ Derivada calculada<\/span>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('${derivSimp.replace(/'/g,"\\'")}'  ).then(()=>this.textContent='¡Copiado!').catch(()=>this.textContent='Error')">
+            Copiar resultado
+          </button>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab(this,'t-result')">Resultado</div>
+          <div class="tab" onclick="switchTab(this,'t-steps')">Pasos</div>
+          <div class="tab" onclick="switchTab(this,'t-graph'); setTimeout(()=>graficas('${expr.replace(/'/g,"\\'")}'  ,'${derivSimp.replace(/'/g,"\\'")}'  ),100)">Gráfica</div>
+        </div>
+
+        <div class="tab-panel active" id="t-result">
+          <div class="result-main">
+            <div class="result-label">Función original</div>
+            <div class="result-func">f(x) = ${expr}<\/div>
+            <div class="result-label">Derivada f'(x)</div>
+            <div class="result-deriv">${derivSimp}<\/div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="t-steps">
+          <div class="steps-section">
+            <div class="steps-title">Reglas aplicadas</div>
+            ${pasos.map((p,i) => `
+              <div class="step">
+                <div class="step-num">${i+1}<\/div>
+                <div class="step-content">
+                  <div class="step-rule">${p.regla}<\/div>
+                  <div class="step-expr">${p.expr}<\/div>
+                  ${p.nota ? `<div class="step-note">${p.nota}<\/div>` : ''}
+                </div>
+              </div>
+            `).join('')}
+            <div class="step">
+              <div class="step-num">✓<\/div>
+              <div class="step-content">
+                <div class="step-rule">Resultado simplificado</div>
+                <div class="step-expr">f'(x) = ${derivSimp}<\/div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="t-graph">
+          <div class="graph-section">
+            <div class="graph-title">
+              <span style="color:var(--accent)">─</span> f(x)  &nbsp;
+              <span style="color:var(--green)">─</span> f'(x)
+            </div>
+            <canvas id="graph"><\/canvas>
+          </div>
+        </div>
+      </div>`;
+
+  } catch(e) {
+    out.innerHTML = `<div class="error-card">
+      ⚠️ No se pudo calcular la derivada.<br>
+      <small>Verifica la sintaxis. Usa: <code>x^2<\/code>, <code>sin(x)<\/code>, <code>e^x<\/code>, <code>ln(x)<\/code>, <code>sqrt(x)<\/code><\/small>
+    </div>`;
+  }
+}
+
+function switchTab(el, id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// Capacitor initialization
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('Derivadas App Loaded');
+});
+<\/script>
+</body>
+</html>

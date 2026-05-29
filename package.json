@@ -1,0 +1,24 @@
+{
+  "name": "derivadas-app",
+  "version": "1.0.0",
+  "description": "Calculadora de derivadas algebraicas",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cap": "capacitor",
+    "cap:add:android": "capacitor add android",
+    "cap:open:android": "capacitor open android",
+    "cap:sync": "capacitor sync",
+    "cap:build": "npm run build && capacitor copy android && capacitor update android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^5.7.0",
+    "@capacitor/android": "^5.7.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "@capacitor/cli": "^5.7.0"
+  }
+}
